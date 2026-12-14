@@ -24,9 +24,8 @@ Uygulama; nesne yönelimli programlama (OOP) prensipleri, ilişkisel veritabanı
 
 ## 3. Kullanıcı Rolleri ve Yetkiler
 * **Müşteri (`CUSTOMER`):** Kayıt/giriş yapma, profil güncelleme, araç ekleme/silme, servis randevusu oluşturma/iptal etme, iş emri durumunu, bildirimleri ve bakım geçmişini görüntüleme. *(Yalnızca kendi kayıtlarına erişebilir.)*
-* **Servis Personeli (`STAFF`):** Müşteri ve araç arama, randevuları filtreleme/onaylama/iptal etme, randevudan iş emri oluşturma, tarife stratejisi seçme ve iş emri durumlarını ilerletme/iptal etme.
-* **Yönetici (`ADMIN`):** Servis personeli ekleme/listeleme, servis türleri ve baz fiyatları yönetme, tüm iş emirlerini izleme.
-
+- **Servis Personeli (`STAFF`):** Müşteri ve araç ekleme/güncelleme, müşteri ve plaka arama, randevuları filtreleme/onaylama/iptal etme ve tarih güncelleme, randevudan iş emri oluşturma (Builder + Strategy), iş emri durumlarını ilerletme/iptal etme (State + Observer) ve tüm araçların bakım geçmişini görüntüleme.
+- **Yönetici (`ADMIN`):** Servis personeli ekleme/listeleme/güncelleme, servis türleri ve baz fiyatları yönetme, sistemdeki tüm randevuları ve iş emirlerini izleme.
 ---
 
 ## 4. Kullanılan Teknolojiler ve Mimari
