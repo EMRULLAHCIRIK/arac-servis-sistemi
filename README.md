@@ -17,7 +17,7 @@ Uygulama; nesne yönelimli programlama (OOP) prensipleri, ilişkisel veritabanı
 | Ad Soyad | GitHub Profili |
 | :--- | :--- |
 | Yaşar Emrullah Cırık | [https://github.com/EMRULLAHCIRIK](https://github.com/EMRULLAHCIRIK) |
-| Ramazan İşleyen | [https://github.com/KULLANICI_ADI_2](https://github.com/tekonolab) |
+| Ramazan İşleyen | [https://github.com/tekonolab](https://github.com/tekonolab) |
 | Askat Kairatovich Adilbekov | [https://github.com/5230505095](https://github.com/5230505095) |
 
 ---
