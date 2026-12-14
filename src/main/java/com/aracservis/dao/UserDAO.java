@@ -37,6 +37,8 @@ public class UserDAO {
     public void updateProfile(int userId, String fullName, String phone, String password) throws SQLException {
         if (fullName == null || fullName.isBlank()) throw new IllegalArgumentException("Ad Soyad boş olamaz!");
         if (password == null || password.isBlank()) throw new IllegalArgumentException("Şifre boş olamaz!");
+        new com.aracservis.model.Customer(userId, fullName.trim(), "x@x.com", phone == null ? "" : phone.trim(), password.trim()).validate();
+
         String sql = "UPDATE users SET full_name = ?, phone = ?, password = ? WHERE id = ?";
         try (PreparedStatement ps = conn().prepareStatement(sql)) {
             ps.setString(1, fullName.trim());
@@ -51,6 +53,8 @@ public class UserDAO {
         if (fullName == null || fullName.isBlank()) throw new IllegalArgumentException("Ad Soyad boş olamaz!");
         if (email == null || email.isBlank()) throw new IllegalArgumentException("E-posta boş olamaz!");
         if (password == null || password.isBlank()) throw new IllegalArgumentException("Şifre boş olamaz!");
+        new com.aracservis.model.ServiceStaff(userId, fullName.trim(), email.trim(), phone == null ? "" : phone.trim(), password.trim()).validate();
+
         String sql = "UPDATE users SET full_name = ?, email = ?, phone = ?, password = ? WHERE id = ? AND role = 'STAFF'";
         try (PreparedStatement ps = conn().prepareStatement(sql)) {
             ps.setString(1, fullName.trim());

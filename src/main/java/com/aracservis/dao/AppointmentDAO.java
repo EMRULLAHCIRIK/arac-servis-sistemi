@@ -7,11 +7,13 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 
 public class AppointmentDAO {
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
+            .withResolverStyle(ResolverStyle.STRICT);
     private static final int MAX_HOURLY_CAPACITY = 3;
 
     private Connection conn() { return DatabaseManager.getInstance().getConnection(); }
@@ -24,7 +26,7 @@ public class AppointmentDAO {
         try {
             dt = LocalDateTime.parse(dateStr.trim(), DATE_FMT);
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("Geçersiz tarih formatı! 'yyyy-MM-dd HH:mm' formatında giriniz (Örn: 2026-12-20 14:30).");
+            throw new IllegalArgumentException("Geçersiz tarih formatı! 'yyyy-MM-dd HH:mm' formatında geçerli bir tarih giriniz (Örn: 2026-12-20 14:30).");
         }
         if (dt.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Geçmiş bir tarih veya saate randevu alınamaz!");
@@ -51,7 +53,7 @@ public class AppointmentDAO {
         }
 
         // 2. Saatlik servis kapasite kontrolü (aynı saat diliminde en fazla MAX_HOURLY_CAPACITY randevu)
-        String hourPrefix = targetDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH")) + "%";
+        String hourPrefix = targetDate.format(DateTimeFormatter.ofPattern("uuuu-MM-dd HH")) + "%";
         String capSql = "SELECT COUNT(*) FROM appointments WHERE appointment_date LIKE ? AND status != 'CANCELLED' AND id != ?";
         try (PreparedStatement ps = conn().prepareStatement(capSql)) {
             ps.setString(1, hourPrefix);
@@ -90,6 +92,16 @@ public class AppointmentDAO {
         }
         if ("CANCELLED".equalsIgnoreCase(currentStatus)) {
             throw new IllegalStateException("İptal edilmiş bir randevunun durumu değiştirilemez veya tekrar onaylanamaz!");
+        }
+        if ("CANCELLED".equalsIgnoreCase(newStatus)) {
+            try (PreparedStatement ps = conn().prepareStatement(
+                    "SELECT COUNT(*) FROM work_orders WHERE appointment_id = ? AND status != 'IPTAL_EDILDI'")) {
+                ps.setInt(1, appointmentId);
+                ResultSet rs = ps.executeQuery();
+                if (rs.next() && rs.getInt(1) > 0) {
+                    throw new IllegalStateException("Aktif iş emri olan randevu iptal edilemez!");
+                }
+            }
         }
 
         String sql = "UPDATE appointments SET status = ? WHERE id = ?";
