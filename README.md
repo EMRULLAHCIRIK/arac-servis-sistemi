@@ -44,7 +44,7 @@ Uygulama; nesne yönelimli programlama (OOP) prensipleri, ilişkisel veritabanı
 | **Abstract Class 1** | `BaseEntity` | `Vehicle`, `Appointment`, `WorkOrder`, `ServiceType`, `BaseUser` | Ortak `id`, `createdAt` alanlarını ve soyut `validate()` iş kuralı doğrulamasını tanımlar. |
 | **Abstract Class 2** | `BaseUser` | `Customer`, `ServiceStaff`, `Admin` | Ortak kullanıcı alanlarını ve rol bazlı soyut `getDashboardTitle()` / `canManageWorkOrders()` davranışlarını tanımlar. |
 | **Zorunlu Desen 1** | **Singleton** | `DatabaseManager` | SQLite bağlantısının ve tablo kurulumunun uygulama boyunca tek bir örnek üzerinden güvenli yönetilmesini sağlar. |
-| **Zorunlu Desen 2** | **Factory Method** | `UserFactory` | Veritabanından okunan kullanıcı rolüne göre `Customer`, `ServiceStaff` veya `Admin` nesnesini oluşturma sürecini kapsüller. |
+| **Zorunlu Desen 2** | **Factory Method** | `UserCreator`, `CustomerCreator`, `ServiceStaffCreator`, `AdminCreator`, `UserFactory` | Kullanıcı rollerine (`CUSTOMER`, `STAFF`, `ADMIN`) göre nesne üretimini soyut `UserCreator` sınıfının alt sınıflarına devreder; `createAndValidate()` metodu ile üretim sonrası doğrulamayı garanti eder. |
 | **Zorunlu Desen 3** | **State** | `WorkOrderState` ve 6 somut durum (`PendingState`, `AcceptedState`, `InProgressState`, `CompletedState`, `DeliveredState`, `CancelledState`) | İş emrinin durum geçişlerini (`BEKLIYOR → ISLEME_ALINDI → DEVAM_EDIYOR → TAMAMLANDI → TESLIM_EDILDI / IPTAL_EDILDI`) `if-else` kullanmadan polimorfik olarak yönetir. |
 | **Zorunlu Desen 4** | **Observer** | `WorkOrderObserver`, `NotificationObserver`, `HistoryObserver` | İş emri durumu değiştiğinde müşteriye otomatik bildirim kaydeder ve `TAMAMLANDI` durumunda araç servis geçmişini günceller. |
 | **Ek Desen 1** | **Builder** | `WorkOrderBuilder` | Çok parametreli `WorkOrder` nesnesinin okunabilir, adım adım ve doğrulamalı (`validate()`) şekilde oluşturulmasını sağlar. |
@@ -184,6 +184,24 @@ classDiagram
         +getDashboardTitle() String
         +canManageWorkOrders() boolean
     }
+    class UserCreator {
+        <<abstract>>
+        #instantiate()* BaseUser
+        +createAndValidate() BaseUser
+    }
+    class CustomerCreator {
+        #instantiate() BaseUser
+    }
+    class ServiceStaffCreator {
+        #instantiate() BaseUser
+    }
+    class AdminCreator {
+        #instantiate() BaseUser
+    }
+    class UserFactory {
+        +getCreator(role)$ UserCreator
+        +createUser(...)$ BaseUser
+    }
     class Vehicle {
         -String plate
         -String brand
@@ -207,6 +225,11 @@ classDiagram
         <<interface>>
         +onStatusChanged(WorkOrder, String) void
     }
+    class PricingStrategy {
+        <<interface>>
+        +calculatePrice(double) double
+        +getStrategyName() String
+    }
 
     BaseEntity <|-- BaseUser
     BaseEntity <|-- Vehicle
@@ -214,8 +237,16 @@ classDiagram
     BaseUser <|-- Customer
     BaseUser <|-- ServiceStaff
     BaseUser <|-- Admin
+    UserCreator <|-- CustomerCreator
+    UserCreator <|-- ServiceStaffCreator
+    UserCreator <|-- AdminCreator
+    UserFactory ..> UserCreator : uses
+    CustomerCreator ..> Customer : creates
+    ServiceStaffCreator ..> ServiceStaff : creates
+    AdminCreator ..> Admin : creates
     WorkOrder o-- WorkOrderState
     WorkOrder o-- WorkOrderObserver
+    WorkOrder ..> PricingStrategy : priced by
 ```
 
 ### 6.4. Sequence Diyagramı (İş Emri Durum İlerletme Akışı)
