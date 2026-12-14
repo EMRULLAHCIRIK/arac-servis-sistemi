@@ -18,6 +18,15 @@ public class CustomerDashboard extends JFrame {
     private DefaultTableModel vehicleModel, apptModel, woModel, notifModel, historyModel;
     private JComboBox<Vehicle> vehicleBox;
 
+    private DefaultTableModel readOnlyModel(String[] cols) {
+        return new DefaultTableModel(cols, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
     public CustomerDashboard(BaseUser user) {
         this.user = user;
         setTitle(user.getDashboardTitle());
@@ -57,16 +66,18 @@ public class CustomerDashboard extends JFrame {
         form.add(new JLabel("Km:")); form.add(kmF);
         form.add(addBtn); form.add(delBtn);
 
-        vehicleModel = new DefaultTableModel(new String[]{"ID", "Plaka", "Marka", "Model", "Yıl", "Kilometre"}, 0);
+        vehicleModel = readOnlyModel(new String[]{"ID", "Plaka", "Marka", "Model", "Yıl", "Kilometre"});
         JTable table = new JTable(vehicleModel);
 
         addBtn.addActionListener(e -> {
             try {
-                Vehicle v = new Vehicle(0, user.getId(), plateF.getText(), brandF.getText(), modelF.getText(),
-                        Integer.parseInt(yearF.getText()), Integer.parseInt(kmF.getText()));
+                Vehicle v = new Vehicle(0, user.getId(), plateF.getText().trim(), brandF.getText().trim(), modelF.getText().trim(),
+                        Integer.parseInt(yearF.getText().trim()), Integer.parseInt(kmF.getText().trim()));
                 vehicleDAO.addVehicle(v);
                 plateF.setText(""); brandF.setText(""); modelF.setText("");
                 refreshAll();
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Hata: Yıl ve Kilometre sayısal olmalıdır.");
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Hata: " + ex.getMessage());
             }
@@ -76,7 +87,7 @@ public class CustomerDashboard extends JFrame {
             int row = table.getSelectedRow();
             if (row < 0) return;
             try {
-                vehicleDAO.deleteVehicle(Integer.parseInt(vehicleModel.getValueAt(row, 0).toString()));
+                vehicleDAO.deleteVehicle(Integer.parseInt(vehicleModel.getValueAt(row, 0).toString()), user.getId());
                 refreshAll();
             } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Hata: " + ex.getMessage()); }
         });
@@ -103,7 +114,7 @@ public class CustomerDashboard extends JFrame {
         form.add(new JLabel("Not:")); form.add(descF);
         form.add(createBtn); form.add(cancelBtn);
 
-        apptModel = new DefaultTableModel(new String[]{"ID", "Plaka", "Servis Türü", "Tarih", "Açıklama", "Durum"}, 0);
+        apptModel = readOnlyModel(new String[]{"ID", "Plaka", "Servis Türü", "Tarih", "Açıklama", "Durum"});
         JTable table = new JTable(apptModel);
 
         createBtn.addActionListener(e -> {
@@ -134,8 +145,8 @@ public class CustomerDashboard extends JFrame {
 
     private JPanel createTrackingPanel() {
         JPanel p = new JPanel(new GridLayout(2, 1, 8, 8));
-        woModel = new DefaultTableModel(new String[]{"İş Emri #", "Plaka", "Personel", "İşlemler", "Tahmini Ücret", "Durum", "Tarih"}, 0);
-        notifModel = new DefaultTableModel(new String[]{"Bildirim Mesajı (Observer)", "Tarih"}, 0);
+        woModel = readOnlyModel(new String[]{"İş Emri #", "Plaka", "Personel", "İşlemler", "Tahmini Ücret", "Durum", "Tarih"});
+        notifModel = readOnlyModel(new String[]{"Bildirim Mesajı (Observer)", "Tarih"});
 
         JPanel top = new JPanel(new BorderLayout());
         top.setBorder(BorderFactory.createTitledBorder("Aktif ve Geçmiş İş Emirleri"));
@@ -151,7 +162,7 @@ public class CustomerDashboard extends JFrame {
 
     private JPanel createHistoryAndProfilePanel() {
         JPanel p = new JPanel(new BorderLayout(10, 10));
-        historyModel = new DefaultTableModel(new String[]{"Plaka", "Yapılan İşlem", "Toplam Ücret", "Tamamlanma Tarihi"}, 0);
+        historyModel = readOnlyModel(new String[]{"Plaka", "Yapılan İşlem", "Toplam Ücret", "Tamamlanma Tarihi"});
         JPanel histPanel = new JPanel(new BorderLayout());
         histPanel.setBorder(BorderFactory.createTitledBorder("Tamamlanan Bakım/Onarım Geçmişi"));
         histPanel.add(new JScrollPane(new JTable(historyModel)));
@@ -169,7 +180,12 @@ public class CustomerDashboard extends JFrame {
 
         saveBtn.addActionListener(e -> {
             try {
-                userDAO.updateProfile(user.getId(), nameF.getText(), phoneF.getText(), passF.getText());
+                String name = nameF.getText().trim();
+                String phone = phoneF.getText().trim();
+                String pass = passF.getText().trim();
+                if (name.isEmpty()) throw new IllegalArgumentException("Ad Soyad boş olamaz!");
+                if (pass.isEmpty()) throw new IllegalArgumentException("Şifre boş olamaz!");
+                userDAO.updateProfile(user.getId(), name, phone, pass);
                 JOptionPane.showMessageDialog(this, "Profil güncellendi.");
             } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Hata: " + ex.getMessage()); }
         });
