@@ -249,7 +249,7 @@ sequenceDiagram
 ## 7. Kurulum ve Çalıştırma
 1. Projeyi klonlayın:
    ```bash
-   git clone [https://github.com/EMRULLAHCIRIK/arac-servis-sistemi.git](https://github.com/EMRULLAHCIRIK/arac-servis-sistemi.git)
+   git clone https://github.com/EMRULLAHCIRIK/arac-servis-sistemi.git
    ```
 2. Projeyi **IntelliJ IDEA** ile açın ve Maven bağımlılıklarının (`sqlite-jdbc`, `flatlaf`) inmesini bekleyin.
 3. `src/main/java/com/aracservis/Main.java` dosyasını çalıştırın.
